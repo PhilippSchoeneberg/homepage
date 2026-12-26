@@ -20,8 +20,21 @@ python3 -m http.server 8000 --directory src/frontend
 ```
 
 # Deployment
-Every push to `main` runs `.github/workflows/deploy-pages.yml`. The workflow publishes the site to GitHub Pages, with the pages from `src/frontend/html` at the site root and `css/`, `js/` and `assets/` next to them.
-The repository's Pages source has to be set to "GitHub Actions" (Settings → Pages), and the custom domain `philipp-schoeneberg.de` is configured there as well.
+The site runs on the Oracle server, cloned to `/opt/homepage`. It has no container of its own: a shared Caddy web server in `/opt/proxy` (a separate project, not part of this repository) serves the files straight from disk. That Caddy mounts `/opt/homepage/src/frontend` read-only, owns ports 80 and 443 for all sites on the server, and handles the Let's Encrypt certificates and the redirect from http to https automatically.
+
+Updating the live site is therefore just a pull — no docker command, because nothing needs to be rebuilt or restarted:
+```bash
+cd /opt/homepage && git pull
+```
+
+The proxy expects this URL layout, which has to stay intact when moving files around:
+
+| URL | Served from |
+|---|---|
+| `/` and `/*.html` | `src/frontend/html/` |
+| `/css/*`, `/js/*`, `/assets/*` | `src/frontend/` |
+
+`www.philipp-schoeneberg.de` redirects to `philipp-schoeneberg.de`.
 
 # Contributors
 - Philipp Schöneberg
